@@ -99,6 +99,13 @@ details summary{cursor:pointer;font-weight:700;min-height:30px}
 #shots img{width:100%;border:1px solid var(--line);border-radius:8px;margin-bottom:12px;display:block}
 .bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));display:flex;gap:9px}
 .bar button{flex:1}
+#camv{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#camv .v{flex:1;min-height:0;position:relative}
+#camv video,#camv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#camv .b{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:center;justify-items:center;padding:14px}
+#camv button{background:#2b3238;border-color:#6b7883;color:#fff;width:100%;min-height:54px}
+#camv .shot{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid #9aa5ae;padding:0}
+#camv .pri{background:var(--accent)}
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1c2329;color:#fff;border-radius:10px;padding:10px 17px;z-index:30;max-width:90vw}
 </style>
 </head>
@@ -106,6 +113,9 @@ details summary{cursor:pointer;font-weight:700;min-height:30px}
 <header><button id="back" aria-label="返回">‹ 返回</button><b id="title"></b></header>
 <main id="app"></main>
 <div id="pad" hidden><div class="in"><div class="t"><span id="padName"></span><button id="padX">收起</button></div><div class="k" id="keys"></div></div></div>
+<div id="camv" hidden><div class="v"><video id="cvid" playsinline muted autoplay></video><canvas id="ccan" hidden></canvas></div>
+  <div class="b" id="cb1"><button data-cam="x">取消</button><button data-cam="shot" class="shot" aria-label="按下拍照"></button><span></span></div>
+  <div class="b" id="cb2" hidden><button data-cam="again">重拍</button><button data-cam="turn">轉 90°</button><button data-cam="ok" class="pri">使用</button></div></div>
 <div id="toast" hidden></div>
 <script>
 'use strict';
@@ -215,6 +225,45 @@ async function shrink(file) {
   c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
   c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
   return toBlob(c, .85);
+}
+/* 「拍照」一定要直接開相機（使用者要求）：<input capture> 只是建議，有些手機會改跳相簿，所以自己開相機。
+   回傳照片；按取消回傳 null。沒有相機權限時說明怎麼開，不可以偷偷改跳相簿。 */
+let camEnd = null;
+async function takePhoto() {
+  if (camEnd) camEnd(null);
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('這個瀏覽器不能開相機。請改用 Chrome 或 Safari 開啟，不要從 LINE 裡面開。');
+  let stream = null, cancelled = false;
+  const box = $('#camv'), v = $('#cvid'), c = $('#ccan'), g = c.getContext('2d');
+  const mode = done => { $('#cb1').hidden = done; $('#cb2').hidden = !done; c.hidden = !done; v.hidden = done; };
+  const stop = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; v.srcObject = null; };
+  const start = async () => {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } });
+    if (cancelled) return st.getTracks().forEach(t => t.stop());
+    stream = st; v.srcObject = st; await v.play().catch(() => {});
+  };
+  const explain = e => new Error(
+    e.name === 'NotAllowedError' || e.name === 'SecurityError' ? '沒有相機權限，所以開不了相機。\n\n請到手機「設定 → 應用程式 → Chrome（或 Safari）→ 權限」允許相機，再回來按一次「拍照」。\n如果是從 LINE 裡面打開的，請改用 Chrome 或 Safari。'
+    : e.name === 'NotFoundError' || e.name === 'OverconstrainedError' ? '這台裝置找不到相機。'
+    : e.name === 'NotReadableError' || e.name === 'AbortError' ? '相機正被其他 App 使用，請先關掉再試一次。' : '相機打不開：' + (e.message || e.name));
+  return new Promise((ok, no) => {
+    const end = (r, err) => { cancelled = true; camEnd = null; stop(); box.hidden = true; c.width = c.height = 1; err ? no(err) : ok(r); };
+    camEnd = end; mode(false); box.hidden = false;
+    box.onclick = async e => {
+      const b = e.target.closest('[data-cam]'); if (!b) return;
+      const k = b.dataset.cam;
+      if (k === 'x') end(null);
+      else if (k === 'shot') {
+        if (!v.videoWidth) return toast('相機還沒準備好，請稍等一下');
+        c.width = v.videoWidth; c.height = v.videoHeight; g.drawImage(v, 0, 0); mode(true); stop();
+      } else if (k === 'again') { mode(false); start().catch(x => end(null, explain(x))); }
+      else if (k === 'turn') {
+        const t = document.createElement('canvas'); t.width = c.height; t.height = c.width;
+        const h = t.getContext('2d'); h.translate(t.width, 0); h.rotate(Math.PI / 2); h.drawImage(c, 0, 0);
+        c.width = t.width; c.height = t.height; g.drawImage(t, 0, 0);
+      } else if (k === 'ok') { b.disabled = true; try { const p = await toBlob(c, .92); end(p); } catch (x) { end(null, x); } finally { b.disabled = false; } }
+    };
+    start().catch(x => end(null, explain(x)));
+  });
 }
 async function photoOf(id) { const p = await get('photos', id); return p ? loadImg(p.blob) : null; }
 
@@ -546,7 +595,7 @@ async function viewEdit(id) {
       <div id="stage"><canvas id="cv"></canvas>${'<i class="hd"></i>'.repeat(4)}</div>
       <div id="tip" style="font-size:14px;color:var(--muted);margin-top:6px">拖四個黃圈對準窗框四角，數字會跟著移動。</div>
       <div class="acts" style="margin-top:8px"><button id="cam">拍照</button><button id="alb">從相簿選</button><button id="rmp" class="danger" hidden>刪除</button></div>
-      <input type="file" id="f1" accept="image/*" capture="environment"><input type="file" id="f2" accept="image/*"></div></div>
+      <input type="file" id="f2" accept="image/*"></div></div>
     <div class="sec">粗量</div>
     <div class="r c4">${q('外框寬', 'ow')}${q('外框高', 'oh')}${q('見光寬', 'rw')}${q('見光高', 'rh')}</div>
     <div class="r c4">${q('框深(舊窗)', 'po')}${q('新窗', 'pn')}${q('台度', 'sl')}${q('深度', 'dp')}</div>
@@ -573,12 +622,16 @@ async function viewEdit(id) {
   app.querySelectorAll('[data-c]').forEach(b => b.onclick = e => { e.preventDefault(); focusCell(b.dataset.c); });
   ['no', 'pos', 'fc', 'gc', 'note'].forEach(k => { $('#' + k).oninput = e => { E[k] = e.target.value.trim(); touch(); }; $('#' + k).onfocus = () => focusCell(null); });
   app.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { const t = $('#' + b.dataset.cp).textContent; try { await navigator.clipboard.writeText(t); toast('已複製 ' + t); } catch (e) { toast('這個瀏覽器不能複製'); } });
-  $('#cam').onclick = () => $('#f1').click(); $('#alb').onclick = () => $('#f2').click();
+  $('#cam').onclick = async () => {
+    const p = Slot; focusCell(null);
+    try { const b = await takePhoto(); if (b) await usePhoto(b, p); } catch (err) { alert(err.message); }
+  };
+  $('#alb').onclick = () => $('#f2').click();
   app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { Slot = b.dataset.p; paintStage(); });
   app.querySelectorAll('[data-wet]').forEach(b => b.onclick = () => { setWet(E, !!b.dataset.wet); app.querySelectorAll('[data-wet]').forEach(x => x.classList.toggle('on', x === b)); touch(); refresh(); });
   $('#rmp').onclick = async () => { if (!confirm('刪除這張照片？無法復原。')) return; const p = Slot; await del('photos', picId(id, p)); Pics[p] = null; touch(); refresh(); };
-  ['#f1', '#f2'].forEach(s => $(s).onchange = async e => {
-    const f = e.target.files[0], p = Slot; e.target.value = ''; if (!f) return;
+  const usePhoto = async (f, p) => {
+    if (!E || E.id !== id) return;
     if ((p ? Pics[p] : Eimg) && !confirm('要換掉現在這張照片嗎？')) return;
     try {
       const b = await shrink(f); await put('photos', { id: picId(id, p), blob: b });
@@ -586,7 +639,8 @@ async function viewEdit(id) {
       const im = await loadImg(b); if (p) Pics[p] = im; else Eimg = im;
       touch(); refresh();
     } catch (err) { toast(err.message || '照片讀取失敗'); }
-  });
+  };
+  $('#f2').onchange = e => { const f = e.target.files[0], p = Slot; e.target.value = ''; if (f) usePhoto(f, p); };
   app.querySelectorAll('.hd').forEach((h, i) => {
     h.onpointerdown = e => { h.setPointerCapture(e.pointerId); E.quad = quadOf(E).map(p => p.slice()); };
     h.onpointermove = e => {
@@ -698,6 +752,7 @@ async function viewOut(caseId, itemId, alive, sheet) {
 
 let nav = 0;
 async function route() {
+  if (camEnd) camEnd(null);   // 相機開著時按手機的返回
   const n = ++nav, [p, a, b] = location.hash.slice(1).split('/');
   focusCell(null); E = null; Eimg = null; Pics = {};
   thumbs.concat(shotUrls).forEach(u => u && URL.revokeObjectURL(u)); thumbs = []; shotUrls = [];
