@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>益昌放樣丈量</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1279ae">
+<meta name="apple-mobile-web-app-title" content="放樣丈量">
+<style>
+:root{--bg:#f3f6f8;--panel:#fff;--ink:#1c2329;--muted:#5c6974;--line:#d9e0e6;--accent:#1279ae;--soft:#e6f2f9;
+  --good:#23794a;--goodbg:#e3f4ea;--bad:#b83227;--badbg:#fbe9e7;--warn:#8a5a00;--warnbg:#fdf1d8;--cw:#0a78c2;--ch:#cf2030}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","Microsoft JhengHei",-apple-system,sans-serif;padding-bottom:40px}
+body.pad{padding-bottom:330px}
+header{position:sticky;top:0;z-index:5;background:var(--accent);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;align-items:center;gap:10px}
+header b{font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header button{background:none;border:1px solid #ffffff80;color:#fff;padding:4px 12px}
+main{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 8px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 13px;min-height:44px}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+button.danger{color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.5}
+input,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;min-height:44px}
+input[type=file]{display:none}
+label.f{display:block;margin-top:9px;font-size:14px;color:var(--muted)}
+label.f>*{margin-top:3px;font-size:16px;color:var(--ink)}
+.acts{display:flex;gap:9px;margin-top:12px}
+.acts button{flex:1}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-bottom:8px;padding:11px 13px}
+.item div{flex:1;min-width:0;overflow-wrap:anywhere}
+.item small{display:block;color:var(--muted);font-size:14px}
+.item img{width:60px;height:60px;object-fit:cover;border-radius:8px;flex:none}
+.tag{font-size:13px;border-radius:99px;padding:1px 10px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
+.tag.done{background:var(--goodbg);color:var(--good)}
+.seg{display:flex;background:var(--line);border-radius:10px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:6px}
+.seg button.on{background:#fff;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.msg{font-size:15px;border-radius:8px;padding:7px 10px;margin-top:9px;background:var(--warnbg);color:var(--warn)}
+#stage{position:relative;margin:0 auto}
+#stage canvas{display:block;width:100%;border-radius:8px}
+.hd{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none;display:grid;place-items:center;cursor:grab}
+.hd::after{content:"";width:20px;height:20px;border-radius:50%;border:3px solid #ffd000;box-shadow:0 0 0 1.5px #000a,inset 0 0 0 1.5px #000a}
+table{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed}
+th{font-weight:400;font-size:14px;color:var(--muted);padding:0}
+th.r{width:34px;font-size:16px;color:var(--ink)}
+td.s{text-align:center;font-variant-numeric:tabular-nums;color:var(--muted);width:66px}
+.c{width:100%;min-height:50px;padding:4px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;background:#fafcfd}
+.c.on{outline:3px solid var(--accent);background:#fff}
+.c.min{background:var(--soft)}
+.w .c,.cw{color:var(--cw)}.h .c,.ch{color:var(--ch)}
+.res{display:flex;justify-content:space-around;text-align:center}
+.res b{display:block;font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}
+.res small{color:var(--muted);font-size:14px}
+.hh{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+.hh .full{grid-column:1/3;width:calc(50% - 7px);margin:0 auto}
+.hb .n{text-align:center;font-size:14px;color:var(--muted)}
+.hb .g{display:flex;align-items:center;gap:4px}
+.hb .g .c{flex:1;min-width:0;font-size:18px}
+.hb svg{width:30px;height:46px;flex:none}
+.hb .io{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pad{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#dfe5ea;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -3px 12px #0003}
+#pad .in{max-width:520px;margin:0 auto}
+#pad .t{display:flex;align-items:center;padding:0 4px 4px;font-size:16px;font-weight:700}
+#pad .t span{flex:1}
+#pad .t button{min-height:36px;padding:2px 14px}
+#pad .k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#pad .k button{min-height:54px;font-size:23px;font-weight:600;padding:0}
+#pad .k .nx{grid-row:span 3;background:var(--accent);color:#fff;font-size:19px}
+#shots img{width:100%;border:1px solid var(--line);border-radius:8px;margin-bottom:12px;display:block}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));display:flex;gap:9px}
+.bar button{flex:1}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1c2329;color:#fff;border-radius:10px;padding:10px 17px;z-index:30;max-width:90vw}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="返回">‹ 返回</button><b id="title"></b></header>
+<main id="app"></main>
+<div id="pad" hidden><div class="in"><div class="t"><span id="padName"></span><button id="padX">收起</button></div><div class="k" id="keys"></div></div></div>
+<div id="toast" hidden></div>
+<script>
+'use strict';
+/*CALC-BEGIN 計算規則（_test/test.js 會抽這一段來測）
+  見光＝兩側各自的最小值相加（不是各列合計的最小值）。單位公分，內部用 0.1 公分的整數算，避免小數誤差。*/
+const WARN_ROWS = 10;   // 各列合計相差超過 1 公分就提醒
+const WARN_ROUGH = 20;  // 與粗量見光相差超過 2 公分就提醒
+const ROWS = { w: ['上', '中', '下'], h: ['左', '中', '右', '轉角'] };
+const SIDES = { w: ['左', '右'], h: ['上', '下'] };
+const mm = v => (v === undefined || v === null || v === '' || !isFinite(v)) ? null : Math.round(Number(v) * 10);
+const cm = n => n === null ? '' : (n / 10).toFixed(1);
+// 欄位代號：w00＝寬、上、左；h21＝高、右、下；h3x＝轉角窗的轉角處
+const idsOf = (k, corner) => k === 'h' && corner ? [0, 3, 1, 2] : [0, 1, 2];
+function axis(v, k, corner) {
+  const ids = idsOf(k, corner);
+  const rows = ids.map(r => [mm(v[k + r + 0]), mm(v[k + r + 1])]);
+  const col = s => rows.map(r => r[s]).filter(x => x !== null);
+  const min = s => col(s).length ? Math.min(...col(s)) : null;
+  const range = a => a.length > 1 ? Math.max(...a) - Math.min(...a) : 0;
+  const a = min(0), b = min(1), split = k === 'w' && !!corner;   // 轉角窗的左右兩面寬度各自獨立，不相加
+  const sums = rows.map(r => !split && r[0] !== null && r[1] !== null ? r[0] + r[1] : null);
+  const missing = [];
+  rows.forEach((r, i) => {
+    if (ids[i] === 1 && r[0] === null && r[1] === null) return;   // 中間那一組可以不量
+    r.forEach((x, s) => { if (x === null) missing.push(ROWS[k][ids[i]] + SIDES[k][s]); });
+  });
+  return { ids, rows, sums, split, mins: [a, b], total: !split && a !== null && b !== null ? a + b : null, missing,
+    spread: split ? Math.max(range(col(0)), range(col(1))) : range(sums.filter(x => x !== null)) };
+}
+function check(v, corner) {
+  const w = axis(v, 'w', corner), h = axis(v, 'h', corner), warn = [];
+  if (w.spread > WARN_ROWS) warn.push(`上、中、下的${corner ? '同一面' : '總'}寬相差 ${cm(w.spread)} 公分，請確認有沒有量錯或按錯`);
+  if (h.spread > WARN_ROWS) warn.push(`各處的總高相差 ${cm(h.spread)} 公分，請確認有沒有量錯或按錯`);
+  [['rw', w, '寬'], ['rh', h, '高']].forEach(([k, a, n]) => {
+    const r = mm(v[k]);
+    if (r !== null && a.total !== null && !a.missing.length && Math.abs(r - a.total) > WARN_ROUGH)
+      warn.push(`見光${n}和粗量相差 ${cm(Math.abs(r - a.total))} 公分，請確認`);
+  });
+  const done = !w.missing.length && !h.missing.length;
+  // 辦公室用的毫米寫法：一般窗 1447*1299，轉角窗 左+右*高
+  const text = done ? (corner ? w.mins.join('+') : w.total) + '*' + h.total : '';
+  return { w, h, warn, any: w.rows.concat(h.rows).some(r => r[0] !== null || r[1] !== null), done, text };
+}
+// 7包8＝舊窗 7 公分包 8 公分新窗
+const packOf = v => mm(v.po) === null && mm(v.pn) === null ? '' : [v.po, v.pn].map(x => mm(x) === null ? '？' : String(mm(x) / 10)).join('包');
+/*CALC-END*/
+
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const coll = new Intl.Collator('zh-Hant-TW-u-co-stroke', { numeric: true });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const day = t => { const d = new Date(t); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+let toastT;
+function toast(s) { const t = $('#toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2800); }
+
+/* ---------- 手機內的資料庫 ---------- */
+let dbp;
+function db() {
+  return dbp ||= new Promise((ok, no) => {
+    const r = indexedDB.open('yc-measure', 1);
+    r.onupgradeneeded = () => ['cases', 'items', 'photos'].forEach(s => r.result.createObjectStore(s, { keyPath: 'id' }));
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+}
+async function tx(store, mode, fn) {
+  const d = await db();
+  return new Promise((ok, no) => {
+    const t = d.transaction(store, mode), q = fn(t.objectStore(store));
+    t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error);
+  });
+}
+const all = s => tx(s, 'readonly', o => o.getAll());
+const get = (s, id) => tx(s, 'readonly', o => o.get(id));
+const put = (s, v) => tx(s, 'readwrite', o => o.put(v)).catch(e => { alert('存檔失敗，手機空間可能不足。請先把圖片傳出去。\n' + (e && e.message)); throw e; });
+const del = (s, id) => tx(s, 'readwrite', o => o.delete(id));
+
+/* ---------- 照片 ---------- */
+function loadImg(blob) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(blob), i = new Image();
+    i.onload = () => { URL.revokeObjectURL(u); ok(i); };
+    i.onerror = () => { URL.revokeObjectURL(u); no(new Error('這張照片打不開')); };
+    i.src = u;
+  });
+}
+const toBlob = (c, q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('產生圖片失敗')), 'image/jpeg', q));
+async function shrink(file) {
+  const i = await loadImg(file), k = Math.min(1, 2000 / Math.max(i.naturalWidth, i.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
+  c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+  return toBlob(c, .85);
+}
+async function photoOf(id) { const p = await get('photos', id); return p ? loadImg(p.blob) : null; }
+
+/* ---------- 畫圖 ---------- */
+const FONT = '"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
+const swapped = () => localStorage.getItem('ycm-swap') === '1';
+const BLUE = '#35c3ff', RED = '#ff3b46', YEL = '#ffc400';
+const colW = () => swapped() ? RED : BLUE, colH = () => swapped() ? BLUE : RED;
+function applyColors() {
+  const s = document.documentElement.style;
+  s.setProperty('--cw', swapped() ? '#cf2030' : '#0a78c2'); s.setProperty('--ch', swapped() ? '#0a78c2' : '#cf2030');
+}
+const QUAD = [[.2, .15], [.8, .15], [.8, .85], [.2, .85]];
+const quadOf = it => it.quad || QUAD;
+// 轉角窗多兩個點：轉角的上端、下端
+const cornerOf = it => { const q = quadOf(it); return it.cq || [[(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2], [(q[3][0] + q[2][0]) / 2, (q[3][1] + q[2][1]) / 2]]; };
+// 把照片和數字畫在 x0,y0 起、寬 W 高 H 的範圍
+function drawPhoto(g, it, img, x0, y0, W, H, editing) {
+  g.save();
+  g.beginPath(); g.rect(x0, y0, W, H); g.clip();
+  const Q = quadOf(it), K = cornerOf(it);
+  const pt = (q, u, v) => [0, 1].map(i => (i ? y0 : x0) + (i ? H : W) *
+    ((1 - v) * ((1 - u) * q[0][i] + u * q[1][i]) + v * ((1 - u) * q[3][i] + u * q[2][i])));
+  const P = (u, v) => !it.corner ? pt(Q, u, v) : u <= .5 ? pt([Q[0], K[0], K[1], Q[3]], u * 2, v) : pt([K[0], Q[1], Q[2], K[1]], u * 2 - 1, v);
+  if (img) g.drawImage(img, x0, y0, W, H);
+  else { g.fillStyle = '#4b5660'; g.fillRect(x0, y0, W, H); }
+  const poly = () => { g.beginPath(); (it.corner ? [[0, 0], [.5, 0], [1, 0], [1, 1], [.5, 1], [0, 1]] : [[0, 0], [1, 0], [1, 1], [0, 1]]).forEach(([u, v], i) => g[i ? 'lineTo' : 'moveTo'](...P(u, v))); g.closePath(); if (it.corner) { g.moveTo(...P(.5, 0)); g.lineTo(...P(.5, 1)); } };
+  if (!img) { poly(); g.fillStyle = '#6b7883'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = W * .004; g.stroke(); }
+  if (editing) { poly(); g.setLineDash([W * .015, W * .01]); g.strokeStyle = '#ffd000'; g.lineWidth = W * .004; g.stroke(); g.setLineDash([]); }
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const qw = dist(P(0, .5), P(1, .5)), qh = dist(P(.5, 0), P(.5, 1));
+  const fs = Math.max(W * .022, Math.min(W * .055, qh * .085, qw / (it.corner ? 9 : 7)));
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineCap = 'round';
+  const text = (s, [x, y], color, size = fs) => {
+    g.font = `700 ${size}px ${FONT}`; g.lineWidth = size * .22; g.strokeStyle = '#000c';
+    g.strokeText(s, x, y); g.fillStyle = color; g.fillText(s, x, y);
+  };
+  const line = (a, b, color, w) => {
+    g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.strokeStyle = '#0008'; g.lineWidth = w * 2; g.stroke();
+    g.strokeStyle = color; g.lineWidth = w; g.stroke();
+  };
+  const r = check(it.v, it.corner), lw = Math.max(1.5, fs * .07);
+  const show = n => cm(n);
+  if (r.any) {
+    // 雷射線位置只是示意：靠近較短的那一側，並避開數字
+    const [a, b] = r.w.mins, [c, d] = r.h.mins;
+    const ul = it.corner ? .5 : a !== null && b !== null && a > b ? .64 : .36, vt = c !== null && d !== null && c < d ? .31 : .69;
+    const vs = [.07, vt > .5 ? .38 : .62, .93], us = it.corner ? [.05, .75, .95, .5] : [.1, .5, .9];
+    r.w.rows.forEach((row, i) => {
+      if (row[0] === null && row[1] === null) return;
+      line(P(ul, vs[i] - .05), P(ul, vs[i] + .05), colW(), lw);
+      if (row[0] !== null) text(show(row[0]), P(ul / 2, vs[i]), colW());
+      if (row[1] !== null) text(show(row[1]), P((1 + ul) / 2, vs[i]), colW());
+    });
+    r.h.rows.forEach((row, i) => {
+      if (row[0] === null && row[1] === null) return;
+      const p = P(us[r.h.ids[i]], vt), hw = fs * 1.1;
+      line([p[0] - hw, p[1]], [p[0] + hw, p[1]], colH(), lw);
+      if (row[0] !== null) text(show(row[0]), [p[0], p[1] - fs * .72], colH());
+      if (row[1] !== null) text(show(row[1]), [p[0], p[1] + fs * .78], colH());
+    });
+  } else {
+    const w = mm(it.v.rw) ?? mm(it.v.ow), h = mm(it.v.rh) ?? mm(it.v.oh);
+    if (w !== null) text('寬 ' + cm(w), P(.5, .12), YEL, fs * 1.2);
+    if (h !== null) text('高 ' + cm(h), P(.72, .55), YEL, fs * 1.2);
+  }
+  g.restore();
+}
+// 包框料 h：長邊（左）＝室內，短邊（右）＝室外
+function glyph(g, x, y, s) {
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + s); g.moveTo(x, y + s * .45); g.lineTo(x + s * .62, y + s * .45); g.lineTo(x + s * .62, y + s);
+  g.strokeStyle = '#111'; g.lineWidth = s * .075; g.lineCap = 'butt'; g.lineJoin = 'miter'; g.stroke();
+}
+function render(cs, it, img) {
+  const r = check(it.v, it.corner), v = it.v, PW = 640, HEAD = 84;
+  let w = img ? img.naturalWidth : 1200, h = img ? img.naturalHeight : 1200;
+  const k = Math.min(1500 / w, 1500 / h); w = Math.round(w * k); h = Math.round(h * k);
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  // 右欄內容先排好，才知道圖要多高
+  const paint = real => {
+    const x = w + 30, R = w + PW - 30, mid = w + PW / 2; let y = HEAD + 34;
+    const T = (s, px, py, size, color = '#111', align = 'left', bold = 700) => {
+      g.font = `${bold} ${size}px ${FONT}`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'alphabetic'; if (real) g.fillText(s, px, py);
+    };
+    const wrap = (s, size) => {
+      g.font = `400 ${size}px ${FONT}`; const out = [];
+      String(s).split('\n').forEach(l => { let cur = ''; for (const ch of l) { if (g.measureText(cur + ch).width > R - x) { out.push(cur); cur = ''; } cur += ch; } out.push(cur); });
+      return out;
+    };
+    if (r.any) {
+      T('見光尺寸（公分）', x, y + 14, 28); y += 34;
+      const dark = { [BLUE]: '#0a78c2', [RED]: '#cf2030' }, val = n => n === null ? '—' : cm(n);
+      if (it.corner) {
+        // 俯視圖：直的是左面、橫的是右面
+        if (real) { g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(x + 10, y + 20, 170, 28); g.strokeRect(x + 10, y + 20, 28, 170); }
+        [['左面寬', r.w.mins[0], colW()], ['右面寬', r.w.mins[1], colW()], ['高', r.h.total, colH()]].forEach(([n, z, c], i) => {
+          T(n, x + 225, y + 62 + i * 66, 28); T(val(z), R, y + 66 + i * 66, 46, dark[c], 'right');
+        });
+        y += 244;
+      } else {
+      if (real) { g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(x + 80, y + 62, 190, 190); }
+      T(r.w.total === null ? '—' : cm(r.w.total), x + 175, y + 48, 50, dark[colW()], 'center');
+      T(r.h.total === null ? '—' : cm(r.h.total), x + 290, y + 175, 50, dark[colH()]);
+      T('見光', x + 175, y + 170, 34, '#111', 'center');
+      y += 284;
+      }
+      if (r.text) { T('毫米：' + r.text, x, y + 14, 32); y += 48; }
+      if (!r.done) {
+        if (real) { g.fillStyle = '#b83227'; g.fillRect(x, y, R - x, 52); }
+        T('尚未量完，不可下料', mid, y + 37, 30, '#fff', 'center'); y += 74;
+      }
+    }
+    if (['t', 'l', 'r', 'b'].some(p => mm(v['f' + p + 0]) !== null || mm(v['f' + p + 1]) !== null)) {
+      T('包框料', x, y + 22, 28); T('長邊＝室內　短邊＝室外', R, y + 22, 22, '#555', 'right', 400); y += 44;
+      const box = (p, n, cx, yy) => {
+        T(n, cx, yy + 22, 24, '#555', 'center', 400);
+        if (real) glyph(g, cx - 24, yy + 34, 78);
+        T(cm(mm(v['f' + p + 0])) || '—', cx - 38, yy + 86, 36, '#111', 'right'); T(cm(mm(v['f' + p + 1])) || '—', cx + 38, yy + 100, 36);
+      };
+      box('t', '上', mid, y); y += 132; box('l', '左', x + 138, y); box('r', '右', R - 138, y); y += 132; box('b', '下', mid, y); y += 146;
+    }
+    const L = [];
+    const pair = (a, b) => (cm(mm(a)) || '—') + ' × ' + (cm(mm(b)) || '—');
+    if (v.ow || v.oh) L.push('粗量外框：' + pair(v.ow, v.oh));
+    if (v.rw || v.rh) L.push('粗量見光：' + pair(v.rw, v.rh));
+    if (v.dp) L.push('深度：' + cm(mm(v.dp)));
+    if (packOf(v)) L.unshift('包框規格：' + packOf(v) + (mm(v.po) !== null && mm(v.pn) !== null ? `（舊窗 ${mm(v.po) / 10}、新窗 ${mm(v.pn) / 10}）` : ''));
+    if (it.note) L.push('備註：' + it.note);
+    L.forEach(s => wrap(s, 28).forEach(l => { T(l, x, y + 28, 28, '#111', 'left', 400); y += 40; }));
+    return y + 24;
+  };
+  const Ht = Math.max(HEAD + h, Math.ceil(paint(false)));
+  c.width = w + PW; c.height = Ht;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, Ht);
+  g.fillStyle = '#1279ae'; g.fillRect(0, 0, c.width, HEAD);
+  g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'right'; g.font = `400 28px ${FONT}`;
+  const dt = (r.any ? '放樣 ' : '粗量 ') + day(it.at); g.fillText(dt, c.width - 26, HEAD / 2);
+  g.textAlign = 'left'; g.font = `700 38px ${FONT}`; g.fillText(`${cs.name}　${it.no}${it.corner ? '（轉角窗）' : ''}　${packOf(v)}`, 26, HEAD / 2, c.width - 90 - 340);
+  drawPhoto(g, it, img, 0, HEAD, w, h, false);
+  paint(true);
+  return c;
+}
+
+/* ---------- 數字鍵盤 ---------- */
+const HN = { t: '上', l: '左', r: '右', b: '下' };
+function nameOf(k) {
+  if (k[0] === 'f') return `${HN[k[1]]}包框料・${k[2] === '0' ? '室內（長邊）' : '室外（短邊）'}`;
+  if (k === 'dp') return '深度';
+  if (k === 'po') return '舊窗（公分）';
+  if (k === 'pn') return '新窗（公分）';
+  if (k === 'rw' || k === 'rh') return '粗量見光・' + (k === 'rw' ? '寬' : '高');
+  if (k === 'ow' || k === 'oh') return '粗量外框・' + (k === 'ow' ? '寬' : '高');
+  return `${k[0] === 'w' ? '寬' : '高'}・${ROWS[k[0]][k[1]]}・${E && E.corner && k[0] === 'w' ? SIDES.w[k[2]] + '面' : SIDES[k[0]][k[2]]}`;
+}
+let cur = null, fresh = false, E = null;   // E＝正在編輯的那一樘
+$('#keys').innerHTML = ['1', '2', '3', '⌫', '4', '5', '6', '下一格', '7', '8', '9', '.', '0', '清除'].map(k =>
+  `<button data-k="${k}" class="${k === '下一格' ? 'nx' : ''}">${k}</button>`).join('');
+$('#keys').onclick = e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); };
+$('#padX').onclick = () => focusCell(null);
+function focusCell(k) {
+  cur = k; fresh = true;
+  document.querySelectorAll('.c.on').forEach(b => b.classList.remove('on'));
+  $('#pad').hidden = !k; document.body.classList.toggle('pad', !!k);
+  if (!k) return;
+  if (document.activeElement && document.activeElement.matches('input,textarea')) document.activeElement.blur();
+  const b = document.querySelector(`[data-c="${k}"]`); b.classList.add('on');
+  $('#padName').textContent = nameOf(k);
+  const t = b.getBoundingClientRect(), bottom = innerHeight - $('#pad').offsetHeight - 12;
+  if (t.bottom > bottom || t.top < 70) scrollBy({ top: t.top - (70 + bottom) / 2, behavior: 'smooth' });
+}
+function press(k) {
+  if (!cur) return;
+  if (k === '下一格') {
+    const cs = [...document.querySelectorAll('[data-c]')].map(b => b.dataset.c), i = cs.indexOf(cur);
+    return focusCell(cs[i + 1] || null);
+  }
+  let s = fresh && k !== '⌫' ? '' : (E.v[cur] || '');   // 重新點進有數字的格子，直接打就會蓋掉
+  fresh = false;
+  if (k === '⌫') s = s.slice(0, -1);
+  else if (k === '清除') s = '';
+  else if (k === '.') { if (!s.includes('.')) s = (s || '0') + '.'; }
+  else if (/\.\d$/.test(s)) return toast('只收到小數點後一位');
+  else if (/^\d{4}$/.test(s)) return;
+  else s = s === '0' ? k : s + k;
+  if (s) E.v[cur] = s; else delete E.v[cur];
+  touch(); refresh();
+}
+addEventListener('keydown', e => {
+  if (!cur || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key === 'Enter' || e.key === 'Tab' ? '下一格' : e.key === 'Backspace' ? '⌫' : e.key === 'Delete' ? '清除' : e.key;
+  if (k === 'Escape') return focusCell(null);
+  if (/^[\d.]$|^(下一格|⌫|清除)$/.test(k)) { e.preventDefault(); press(k); }
+});
+
+/* ---------- 編輯畫面 ---------- */
+let Eimg = null;
+const saveE = () => put('items', E);
+function touch() { E.at = Date.now(); saveE(); }
+const cell = k => `<button class="c" data-c="${k}" aria-label="${nameOf(k)}"></button>`;
+const tbl = k => `<table class="${k}"><tr><th class="r"></th>${SIDES[k].map(n => `<th>${n}${k === 'w' && E.corner ? '面' : ''}</th>`).join('')}<th style="width:66px">${k === 'w' && E.corner ? '' : '合計'}</th></tr>` +
+  idsOf(k, E.corner).map(i => `<tr><th class="r">${ROWS[k][i]}</th><td>${cell(k + i + 0)}</td><td>${cell(k + i + 1)}</td><td class="s" id="s${k}${i}"></td></tr>`).join('') + '</table>';
+const hbox = (p, full) => `<div class="hb ${full ? 'full' : ''}"><div class="n">${HN[p]}</div><div class="g">${cell('f' + p + 0)}<svg viewBox="0 0 30 46"><path d="M4 2V44M4 20H25V44" fill="none" stroke="#111" stroke-width="3.5"/></svg>${cell('f' + p + 1)}</div><div class="io"><span>室內</span><span>室外</span></div></div>`;
+function paintStage() {
+  const c = $('#cv'); if (!c) return;
+  const W = 1000, H = Eimg ? Math.round(W * Eimg.naturalHeight / Eimg.naturalWidth) : 800;
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  $('#stage').style.maxWidth = Math.round(innerHeight * .6 * W / H) + 'px';
+  drawPhoto(c.getContext('2d'), E, Eimg, 0, 0, W, H, true);
+  document.querySelectorAll('.hd').forEach((h, i) => { const p = quadOf(E).concat(cornerOf(E))[i]; h.style.left = p[0] * 100 + '%'; h.style.top = p[1] * 100 + '%'; });
+}
+function refresh() {
+  const r = check(E.v, E.corner);
+  document.querySelectorAll('[data-c]').forEach(b => { b.textContent = E.v[b.dataset.c] || ''; });
+  ['w', 'h'].forEach(k => r[k].rows.forEach((row, i) => {
+    const id = r[k].ids[i];
+    $(`#s${k}${id}`).textContent = cm(r[k].sums[i]);
+    row.forEach((x, s) => $(`[data-c="${k}${id}${s}"]`).classList.toggle('min', x !== null && x === r[k].mins[s]));
+  }));
+  $('#rw').textContent = (E.corner ? r.w.mins.map(x => cm(x) || '—').join('＋') : cm(r.w.total)) || '—'; $('#rh').textContent = cm(r.h.total) || '—';
+  const how = a => a.total === null ? '' : `${cm(a.mins[0])}＋${cm(a.mins[1])}`;
+  $('#rwx').textContent = how(r.w); $('#rhx').textContent = how(r.h);
+  $('#mmt').textContent = r.text; $('#mmr').hidden = !r.text;
+  const m = r.warn.slice();
+  if (r.any && !r.done) m.unshift('還沒量完：' + [['寬', r.w], ['高', r.h]].filter(x => x[1].missing.length).map(x => `${x[0]}（${x[1].missing.join('、')}）`).join('　'));
+  $('#msgs').innerHTML = m.map(s => `<div class="msg">${esc(s)}</div>`).join('');
+  paintStage();
+}
+async function viewEdit(id) {
+  const it = await get('items', id); if (!it) return go('');
+  const cs = await get('cases', it.caseId);
+  E = it; Eimg = await photoOf(id).catch(() => null);
+  head(cs.name, 'c/' + cs.id);
+  app.innerHTML = `
+  <div class="card"><label class="f" style="margin-top:0">編號或位置<input id="no" value="${esc(it.no)}" placeholder="例：W21、主臥"></label>
+    <div class="seg" style="margin:12px 0 0"><button data-t="" class="${it.corner ? '' : 'on'}">一般窗</button><button data-t="1" class="${it.corner ? 'on' : ''}">轉角窗</button></div>
+    <div id="stage" style="margin-top:12px"><canvas id="cv"></canvas>${'<i class="hd"></i>'.repeat(it.corner ? 6 : 4)}</div>
+    <div style="font-size:14px;color:var(--muted);margin-top:6px">${it.corner ? '拖黃圈對準窗框四角，中間兩個對準轉角的上下端。' : '拖四個黃圈對準窗框四角，數字會跟著移動。'}</div>
+    <div class="acts"><button id="cam">拍照</button><button id="alb">從相簿選</button></div>
+    <input type="file" id="f1" accept="image/*" capture="environment"><input type="file" id="f2" accept="image/*"></div>
+  <div class="card"><h2>粗量</h2><div class="two">
+    <label class="f">外框寬${cell('ow')}</label><label class="f">外框高${cell('oh')}</label>
+    <label class="f">見光寬${cell('rw')}</label><label class="f">見光高${cell('rh')}</label></div></div>
+  <div class="card"><h2>放樣・<span class="cw">寬</span>${it.corner ? '（轉角線到左右框，兩面分開算）' : '（垂直線到左右框）'}</h2>${tbl('w')}</div>
+  <div class="card"><h2>放樣・<span class="ch">高</span>（水平線到上下框）</h2>${tbl('h')}</div>
+  <div class="card"><h2>見光尺寸</h2><div class="res"><div><small>寬</small><b class="cw" id="rw"></b><small id="rwx"></small></div><div><small>高</small><b class="ch" id="rh"></b><small id="rhx"></small></div></div><div class="acts" id="mmr" hidden style="align-items:center"><span style="flex:1">毫米 <b id="mmt"></b></span><button id="cp" style="flex:none">複製</button></div><div id="msgs"></div></div>
+  <div class="card"><h2>包框料</h2><div class="two" style="margin-bottom:14px"><label class="f">舊窗${cell('po')}</label><label class="f">包 新窗${cell('pn')}</label></div><div class="hh">${hbox('t', 1)}${hbox('l')}${hbox('r')}${hbox('b', 1)}</div></div>
+  <div class="card"><h2>其他</h2><label class="f">深度${cell('dp')}</label>
+    <label class="f">備註（開向、窗型等）<textarea id="note" rows="3">${esc(it.note)}</textarea></label></div>
+  <div class="acts"><button class="pri" id="out">產生丈量圖</button><button id="nxt">量下一樘</button></div>
+  <div class="acts"><button class="danger" id="rm">刪除這一樘</button></div>`;
+  app.querySelectorAll('[data-c]').forEach(b => b.onclick = e => { e.preventDefault(); focusCell(b.dataset.c); });
+  ['no', 'note'].forEach(k => { $('#' + k).oninput = e => { E[k] = e.target.value.trim(); touch(); }; $('#' + k).onfocus = () => focusCell(null); });
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = async () => { if (!!b.dataset.t === !!E.corner) return; E.corner = !!b.dataset.t; E.at = Date.now(); await saveE(); route(); });
+  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText($('#mmt').textContent); toast('已複製 ' + $('#mmt').textContent); } catch (e) { toast('這個瀏覽器不能複製'); } };
+  $('#cam').onclick = () => $('#f1').click(); $('#alb').onclick = () => $('#f2').click();
+  ['#f1', '#f2'].forEach(s => $(s).onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (Eimg && !confirm('要換掉現在這張照片嗎？')) return;
+    try {
+      const b = await shrink(f); await put('photos', { id, blob: b });
+      if (!E || E.id !== id) return;
+      Eimg = await loadImg(b); touch(); refresh();
+    } catch (err) { toast(err.message || '照片讀取失敗'); }
+  });
+  app.querySelectorAll('.hd').forEach((h, i) => {
+    h.onpointerdown = e => { h.setPointerCapture(e.pointerId); E.quad = quadOf(E).map(p => p.slice()); if (E.corner) E.cq = cornerOf(E).map(p => p.slice()); };
+    h.onpointermove = e => {
+      if (!h.hasPointerCapture(e.pointerId)) return;
+      const b = $('#cv').getBoundingClientRect(), cl = x => Math.min(.99, Math.max(.01, x));
+      const x = cl((e.clientX - b.left) / b.width), y = cl((e.clientY - b.top) / b.height), q = E.quad, G = .1;
+      if (i > 3) { E.cq[i - 4] = [Math.min(Math.max(x, Math.max(q[0][0], q[3][0]) + .04), Math.min(q[1][0], q[2][0]) - .04), i === 4 ? Math.min(y, E.cq[1][1] - G) : Math.max(y, E.cq[0][1] + G)]; return paintStage(); }
+      // 四角不能互相交叉
+      E.quad[i] = [i === 0 || i === 3 ? Math.min(x, q[1][0] - G, q[2][0] - G) : Math.max(x, q[0][0] + G, q[3][0] + G),
+        i < 2 ? Math.min(y, q[2][1] - G, q[3][1] - G) : Math.max(y, q[0][1] + G, q[1][1] + G)].map(cl);
+      paintStage();
+    };
+    h.onpointerup = () => touch();
+  });
+  $('#out').onclick = () => go('o/' + cs.id + '/' + id);
+  $('#nxt').onclick = () => newItem(cs.id);
+  $('#rm').onclick = async () => { if (!confirm(`確定刪除「${E.no}」？照片和尺寸都會刪掉，無法復原。`)) return; await del('photos', id); await del('items', id); go('c/' + cs.id); };
+  refresh();
+}
+async function newItem(caseId) {
+  const n = (await all('items')).filter(i => i.caseId === caseId).map(i => +(/^W(\d+)$/i.exec(i.no) || [])[1] || 0);
+  const it = { id: uid(), caseId, no: 'W' + (Math.max(0, ...n) + 1), v: {}, corner: false, note: '', at: Date.now(), sent: 0 };
+  await put('items', it); go('e/' + it.id);
+}
+
+/* ---------- 清單 ---------- */
+function head(t, back) { $('#title').textContent = t; $('#back').hidden = back === null; $('#back').onclick = () => go(back); }
+const go = h => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
+const sentTag = i => !i.sent ? '<span class="tag">未傳出</span>' : i.sent < i.at ? '<span class="tag">改過未傳</span>' : '<span class="tag done">已傳出</span>';
+async function viewHome() {
+  head('益昌放樣丈量', null);
+  const [cs, its] = await Promise.all([all('cases'), all('items')]);
+  cs.sort((a, b) => coll.compare(a.name, b.name));
+  app.innerHTML = `<div class="card"><label class="f" style="margin-top:0">新增案場<input id="nm" placeholder="例：客戶_路名"></label><div class="acts"><button class="pri" id="add">新增</button></div></div>` +
+    (cs.length ? cs.map(c => { const m = its.filter(i => i.caseId === c.id), u = m.filter(i => i.sent < i.at).length;
+      return `<button class="item" data-id="${c.id}"><div><b>${esc(c.name)}</b><small>${m.length} 樘</small></div>${m.length ? (u ? `<span class="tag">${u} 樘未傳出</span>` : '<span class="tag done">都傳出了</span>') : ''}</button>`; }).join('')
+      : '<div class="empty">還沒有案場。先輸入客戶或案場名稱，按「新增」。</div>') +
+    `<div class="card"><h2>標示顏色</h2><div class="seg" style="margin:0"><button data-s="0" class="${swapped() ? '' : 'on'}">寬藍・高紅</button><button data-s="1" class="${swapped() ? 'on' : ''}">寬紅・高藍</button></div></div>`;
+  $('#add').onclick = async () => {
+    const name = $('#nm').value.trim(); if (!name) return toast('請先輸入案場名稱');
+    if (cs.some(c => c.name === name)) return toast('已經有同名的案場');
+    const c = { id: uid(), name }; await put('cases', c);
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    go('c/' + c.id);
+  };
+  app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => go('c/' + b.dataset.id));
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { localStorage.setItem('ycm-swap', b.dataset.s); applyColors(); route(); });
+}
+let thumbs = [];
+async function viewCase(id) {
+  const c = await get('cases', id); if (!c) return go('');
+  const its = (await all('items')).filter(i => i.caseId === id).sort((a, b) => coll.compare(a.no, b.no));
+  const ph = await Promise.all(its.map(i => get('photos', i.id)));
+  head(c.name, '');
+  thumbs = ph.map(p => p ? URL.createObjectURL(p.blob) : '');
+  app.innerHTML = `<div class="acts" style="margin:0 0 12px"><button class="pri" id="add">＋ 新增一樘</button>${its.length ? '<button id="out">全部出圖</button>' : ''}</div>` +
+    (its.map((i, n) => { const r = check(i.v, i.corner);
+      const s = r.done ? `見光 ${i.corner ? r.w.mins.map(cm).join('＋') : cm(r.w.total)} × ${cm(r.h.total)}　${packOf(i.v)}` : r.any ? '放樣未完成' : (i.v.rw || i.v.rh || i.v.ow || i.v.oh) ? '只有粗量' : '還沒輸入尺寸';
+      return `<button class="item" data-id="${i.id}">${thumbs[n] ? `<img src="${thumbs[n]}" alt="">` : ''}<div><b>${esc(i.no || '未編號')}</b><small>${s}</small></div>${sentTag(i)}</button>`; }).join('')
+      || '<div class="empty">還沒有丈量資料。按「新增一樘」開始。</div>') +
+    '<div class="acts" style="margin-top:24px"><button id="ren">改案場名稱</button><button class="danger" id="rm">刪除案場</button></div>';
+  $('#add').onclick = () => newItem(id);
+  if (its.length) $('#out').onclick = () => go('o/' + id);
+  app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => go('e/' + b.dataset.id));
+  $('#ren').onclick = async () => { const n = (prompt('案場名稱', c.name) || '').trim(); if (n) { c.name = n; await put('cases', c); route(); } };
+  $('#rm').onclick = async () => {
+    if (!confirm(`確定刪除「${c.name}」和裡面 ${its.length} 樘的照片、尺寸？無法復原。`)) return;
+    for (const i of its) { await del('photos', i.id); await del('items', i.id); }
+    await del('cases', id); go('');
+  };
+}
+
+/* ---------- 出圖、分享 ---------- */
+let shotUrls = [];
+async function viewOut(caseId, itemId, alive) {
+  const c = await get('cases', caseId); if (!c) return go('');
+  const its = (await all('items')).filter(i => i.caseId === caseId && (!itemId || i.id === itemId)).sort((a, b) => coll.compare(a.no, b.no));
+  head(`${c.name}　丈量圖`, itemId ? 'e/' + itemId : 'c/' + caseId);
+  app.innerHTML = '<div class="empty">產生圖片中…</div>';
+  const files = [];
+  for (const it of its) {
+    const cv = render(c, it, await photoOf(it.id).catch(() => null));
+    files.push(new File([await toBlob(cv, .9)], `${c.name}_${it.no || '未編號'}`.replace(/[\\/:*?"<>|\s]+/g, '_') + '.jpg', { type: 'image/jpeg' }));
+    cv.width = cv.height = 0;
+    if (!alive()) return;
+  }
+  shotUrls = files.map(f => URL.createObjectURL(f));
+  const can = navigator.canShare && navigator.canShare({ files });
+  app.innerHTML = `<div id="shots">${shotUrls.map((u, i) => `<img src="${u}" alt="${esc(its[i].no)} 丈量圖">`).join('')}</div>
+    <div class="bar">${can ? '<button class="pri" id="sh">分享到 OneNote</button>' : ''}<button id="dl" class="${can ? '' : 'pri'}">下載圖片</button></div>`;
+  const mark = async () => { for (const i of its) { i.sent = Date.now(); await put('items', i); } };
+  if (can) $('#sh').onclick = async () => {
+    try { await navigator.share({ files, title: c.name }); await mark(); toast('已交給你選的 App'); }
+    catch (e) { if (e.name !== 'AbortError') toast('分享失敗，請改按「下載圖片」'); }
+  };
+  $('#dl').onclick = async () => {
+    files.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'); a.href = shotUrls[i]; a.download = f.name; a.click(); }, i * 400));
+    await mark(); toast(`已下載 ${files.length} 張`);
+  };
+}
+
+let nav = 0;
+async function route() {
+  const n = ++nav, [p, a, b] = location.hash.slice(1).split('/');
+  focusCell(null); E = null; Eimg = null;
+  thumbs.concat(shotUrls).forEach(u => u && URL.revokeObjectURL(u)); thumbs = []; shotUrls = [];
+  scrollTo(0, 0);
+  try { await (p === 'c' ? viewCase(a) : p === 'e' ? viewEdit(a) : p === 'o' ? viewOut(a, b, () => n === nav) : viewHome()); }
+  catch (e) { console.error(e); app.innerHTML = `<div class="card">讀取失敗：${esc(e && e.message)}</div>`; }
+}
+addEventListener('hashchange', route);
+addEventListener('resize', () => E && paintStage());
+applyColors(); route();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
