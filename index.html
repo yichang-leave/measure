@@ -379,7 +379,7 @@ function render(cs, it, img) {
     const pair = (a, b) => (cm(mm(a)) || '—') + ' × ' + (cm(mm(b)) || '—');
     if (v.ow || v.oh) L.push('粗量外框：' + pair(v.ow, v.oh));
     if (v.rw || v.rh) L.push('粗量見光：' + pair(v.rw, v.rh));
-    if (v.dp) L.push('深度：' + cm(mm(v.dp)));
+    if (v.dp) L.push('外深：' + cm(mm(v.dp)));
     if (v.sl) L.push('台度：' + cm(mm(v.sl)));
     if (it.wet) L.push('施工：濕式');
     if (v.xw || v.xh) L.push('RC 開口室外：' + pair(v.xw, v.xh));
@@ -433,7 +433,7 @@ function sheetPage(cs, rows, no, total) {
     const two = (a, av, b, bv, o) => { lab(X, yy, 130, h, a); box(X + 130, yy, D / 2 - 130, h, av, o); lab(X + D / 2, yy, 130, h, b); box(X + D / 2 + 130, yy, D / 2 - 130, h, bv, o); yy += h; };
     two('窗號', it.no, '位置', it.pos, { b: 1 });
     two('施工', it.wet ? '☐ 乾　☑ 濕' : '☑ 乾　☐ 濕', '下料扣', V('dw') || V('dh') ? `寬 ${V('dw') || '—'}　高 ${V('dh') || '—'}` : '');
-    two('框深(舊窗)', V('po'), '新窗', V('pn')); two('台度', V('sl'), '深度', V('dp'));
+    two('框厚(舊窗)', V('po'), '新窗', V('pn')); two('台度', V('sl'), '外深', V('dp'));
     // 放樣：左半寬（上中下是列）、右半高（左中右是欄）
     const c1 = 80, c2 = (D / 2 - c1) / 3, hi = [0, 1, 2], c3 = c2, X2 = X + D / 2;
     const num = (x, z, w, a, k, s) => { const t = V(k); box(x, z, w, h, t, { c: k[0] === 'w' ? INK_W : INK_H, b: 1, bg: t && mm(t) === a.mins[s] ? (k[0] === 'w' ? '#d9edfb' : '#fde0e0') : '' }); };
@@ -478,10 +478,10 @@ function sheetPage(cs, rows, no, total) {
 const HN = { t: '上', l: '左', r: '右', b: '下' };
 function nameOf(k) {
   if (k[0] === 'f') return `${HN[k[1]]}包框料・${k[2] === '0' ? '室內（長邊）' : '室外（短邊）'}`;
-  if (k === 'dp') return '深度';
+  if (k === 'dp') return '外深（窗外剩下的深度）';
   if (k === 'dw') return '下料・扣寬';
   if (k === 'dh') return '下料・扣高';
-  if (k === 'po') return '框深（舊窗）';
+  if (k === 'po') return '框厚（舊窗）';
   if (k === 'sl') return '台度';
   if (/^[xy][wh]$/.test(k)) return `RC 開口・${k[0] === 'x' ? '室外' : '室內'}${k[1] === 'w' ? '寬' : '高'}`;
   if (k === 'pn') return '新窗';
@@ -598,7 +598,7 @@ async function viewEdit(id) {
       <input type="file" id="f2" accept="image/*"></div></div>
     <div class="sec">粗量</div>
     <div class="r c4">${q('外框寬', 'ow')}${q('外框高', 'oh')}${q('見光寬', 'rw')}${q('見光高', 'rh')}</div>
-    <div class="r c4">${q('框深(舊窗)', 'po')}${q('新窗', 'pn')}${q('台度', 'sl')}${q('深度', 'dp')}</div>
+    <div class="r c4">${q('框厚(舊窗)', 'po')}${q('新窗', 'pn')}${q('台度', 'sl')}${q('外深', 'dp')}</div>
     <div class="sec">放樣（公分）</div>
     <div class="r c1"><div><b class="cw">寬</b>${tw()}</div></div>
     <div class="r c1"><div><b class="ch">高</b>${th()}</div></div>
