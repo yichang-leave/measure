@@ -133,10 +133,12 @@ function setWet(it, wet) {
 }
 const ROWS = { w: ['上', '中', '下'], h: ['左', '中', '右'] };
 const SIDES = { w: ['左', '右', '中'], h: ['上', '下'] };
-const COLS = { w: [0, 2, 1], h: [0, 1] };   // 顯示順序；寬的「中」代號是 2（後來才加的，舊資料的左 0、右 1 不變）
+const COLS = { w: [0, 2, 1], h: [0, 1] };   // 寬的「中」（代號 2）已取消，只為了讀得懂短暫用過的舊紀錄
 const mm = v => (v === undefined || v === null || v === '' || !isFinite(v)) ? null : Math.round(Number(v) * 10);
 const cm = n => n === null ? '' : (n / 10).toFixed(1);
-// 欄位代號：w00＝寬、上、左；w02＝寬、上、中；h21＝高、右、下
+// 寬平常只有左、右；舊紀錄填過「中」才顯示那一欄，不然會悄悄少算一段
+const wCols = v => [0, 1, 2].some(r => mm(v['w' + r + 2]) !== null) ? COLS.w : [0, 1];
+// 欄位代號：w00＝寬、上、左；h21＝高、右、下
 function axis(v, k) {
   const rows = [0, 1, 2].map(r => SIDES[k].map((_, c) => mm(v[k + r + c])));
   const has = r => r.some(x => x !== null);
@@ -435,10 +437,10 @@ function sheetPage(cs, rows, no, total) {
     two('施工', it.wet ? '☐ 乾　☑ 濕' : '☑ 乾　☐ 濕', '下料扣', V('dw') || V('dh') ? `寬 ${V('dw') || '—'}　高 ${V('dh') || '—'}` : '');
     two('框厚(舊窗)', V('po'), '新窗', V('pn')); two('台度', V('sl'), '外深', V('dp'));
     // 放樣：左半寬（上中下是列）、右半高（左中右是欄）
-    const c1 = 80, c2 = (D / 2 - c1) / 3, hi = [0, 1, 2], c3 = c2, X2 = X + D / 2;
+    const c1 = 80, wc = wCols(v), c2 = (D / 2 - c1) / wc.length, hi = [0, 1, 2], c3 = (D / 2 - c1) / 3, X2 = X + D / 2;
     const num = (x, z, w, a, k, s) => { const t = V(k); box(x, z, w, h, t, { c: k[0] === 'w' ? INK_W : INK_H, b: 1, bg: t && mm(t) === a.mins[s] ? (k[0] === 'w' ? '#d9edfb' : '#fde0e0') : '' }); };
-    lab(X, yy, c1, h, '寬'); COLS.w.forEach((c, j) => lab(X + c1 + j * c2, yy, c2, h, SIDES.w[c]));
-    hi.forEach((id, i) => { const z = yy + (i + 1) * h; lab(X, z, c1, h, ROWS.w[id]); COLS.w.forEach((s, j) => num(X + c1 + j * c2, z, c2, r.w, 'w' + id + s, s)); });
+    lab(X, yy, c1, h, '寬'); wc.forEach((c, j) => lab(X + c1 + j * c2, yy, c2, h, SIDES.w[c]));
+    hi.forEach((id, i) => { const z = yy + (i + 1) * h; lab(X, z, c1, h, ROWS.w[id]); wc.forEach((s, j) => num(X + c1 + j * c2, z, c2, r.w, 'w' + id + s, s)); });
     lab(X2, yy, c1, h, '高'); hi.forEach((id, i) => lab(X2 + c1 + i * c3, yy, c3, h, ROWS.h[id]));
     [0, 1].forEach(s => { const z = yy + (s + 1) * h; lab(X2, z, c1, h, SIDES.h[s]); hi.forEach((id, i) => num(X2 + c1 + i * c3, z, c3, r.h, 'h' + id + s, s)); });
     lab(X2, yy + 3 * h, c1, h, '合計'); hi.forEach((id, i) => box(X2 + c1 + i * c3, yy + 3 * h, c3, h, cm(r.h.sums[i]), { c: '#555' }));
@@ -531,16 +533,16 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- 編輯畫面 ---------- */
-let Eimg = null, Pics = {}, Slot = '';   // Eimg＝要標尺寸的那張；Pics＝遠景、軌道、其他
-const SLOTS = [['', '標尺寸'], ['far', '遠景'], ['rail', '軌道'], ['etc', '其他']];
+let Eimg = null, Pics = {}, Slot = '';   // Eimg＝要標尺寸的那張；Pics＝遠景、下橫、其他
+const SLOTS = [['', '標尺寸'], ['far', '遠景'], ['rail', '下橫'], ['etc', '其他']];
 const picId = (id, slot) => slot ? id + '_' + slot : id;
 const delItem = async id => { for (const [p] of SLOTS) await del('photos', picId(id, p)); await del('items', id); };
 const saveE = () => put('items', E);
 function touch() { E.at = Date.now(); saveE(); }
 const cell = k => `<button class="c" data-c="${k}" aria-label="${nameOf(k)}"></button>`;
 const q = (n, k) => `<div class="q"><span>${n}</span>${cell(k)}</div>`;
-const tw = () => `<table class="w"><tr><th class="r"></th>${COLS.w.map(c => `<th>${SIDES.w[c]}</th>`).join('')}</tr>` +
-  ROWS.w.map((n, i) => `<tr><th class="r">${n}</th>${COLS.w.map(c => `<td>${cell('w' + i + c)}</td>`).join('')}</tr>`).join('') + '</table>';
+const tw = () => `<table class="w"><tr><th class="r"></th>${wCols(E.v).map(c => `<th>${SIDES.w[c]}</th>`).join('')}</tr>` +
+  ROWS.w.map((n, i) => `<tr><th class="r">${n}</th>${wCols(E.v).map(c => `<td>${cell('w' + i + c)}</td>`).join('')}</tr>`).join('') + '</table>';
 // 高：左中右是欄，上下是列
 const th = () => `<table class="h"><tr><th class="r"></th>${ROWS.h.map(n => `<th>${n}</th>`).join('')}</tr>` +
   SIDES.h.map((n, d) => `<tr><th class="r">${n}</th>${ROWS.h.map((_, i) => `<td>${cell('h' + i + d)}</td>`).join('')}</tr>`).join('') + '</table>';
@@ -567,7 +569,7 @@ function refresh() {
   const r = check(E.v, E.corner);
   document.querySelectorAll('[data-c]').forEach(b => { b.textContent = E.v[b.dataset.c] || ''; });
   ['w', 'h'].forEach(k => r[k].rows.forEach((row, i) => {
-    row.forEach((x, s) => $(`[data-c="${k}${i}${s}"]`).classList.toggle('min', x !== null && x === r[k].mins[s]));
+    row.forEach((x, s) => $(`[data-c="${k}${i}${s}"]`)?.classList.toggle('min', x !== null && x === r[k].mins[s]));
   }));
   $('#rw').textContent = cm(r.w.total) || '—'; $('#rh').textContent = cm(r.h.total) || '—';
   const how = a => a.total === null ? '' : a.cols.map(c => cm(a.mins[c])).join('＋');
