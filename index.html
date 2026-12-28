@@ -52,7 +52,7 @@ label.f>*{margin-top:3px;font-size:16px;color:var(--ink)}
 table{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed}
 th{font-weight:400;font-size:14px;color:var(--muted);padding:0}
 th.r{width:34px;font-size:16px;color:var(--ink)}
-td.s{text-align:center;font-variant-numeric:tabular-nums;color:var(--muted);width:66px}
+td.s{text-align:center;font-size:17px;font-variant-numeric:tabular-nums;color:var(--muted);height:32px}
 .c{width:100%;min-height:50px;padding:4px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;background:#fafcfd}
 .c.on{outline:3px solid var(--accent);background:#fff}
 .c.min{background:#d9edfb}.h .c.min{background:#fde0e0}
@@ -541,11 +541,12 @@ const saveE = () => put('items', E);
 function touch() { E.at = Date.now(); saveE(); }
 const cell = k => `<button class="c" data-c="${k}" aria-label="${nameOf(k)}"></button>`;
 const q = (n, k) => `<div class="q"><span>${n}</span>${cell(k)}</div>`;
-const tw = () => `<table class="w"><tr><th class="r"></th>${wCols(E.v).map(c => `<th>${SIDES.w[c]}</th>`).join('')}</tr>` +
-  ROWS.w.map((n, i) => `<tr><th class="r">${n}</th>${wCols(E.v).map(c => `<td>${cell('w' + i + c)}</td>`).join('')}</tr>`).join('') + '</table>';
+const tw = () => `<table class="w"><tr><th class="r"></th>${wCols(E.v).map(c => `<th>${SIDES.w[c]}</th>`).join('')}<th style="width:62px">合計</th></tr>` +
+  ROWS.w.map((n, i) => `<tr><th class="r">${n}</th>${wCols(E.v).map(c => `<td>${cell('w' + i + c)}</td>`).join('')}<td class="s" id="sw${i}"></td></tr>`).join('') + '</table>';
 // 高：左中右是欄，上下是列
 const th = () => `<table class="h"><tr><th class="r"></th>${ROWS.h.map(n => `<th>${n}</th>`).join('')}</tr>` +
-  SIDES.h.map((n, d) => `<tr><th class="r">${n}</th>${ROWS.h.map((_, i) => `<td>${cell('h' + i + d)}</td>`).join('')}</tr>`).join('') + '</table>';
+  SIDES.h.map((n, d) => `<tr><th class="r">${n}</th>${ROWS.h.map((_, i) => `<td>${cell('h' + i + d)}</td>`).join('')}</tr>`).join('') +
+  `<tr><th class="r">合計</th>${ROWS.h.map((_, i) => `<td class="s" id="sh${i}"></td>`).join('')}</tr></table>`;
 const legs = () => '<table class="leg"><tr><th class="r"></th><th>室內（長邊）</th><th style="width:46px"></th><th>室外（短邊）</th></tr>' + ['t', 'b', 'l', 'r'].map(p =>
   `<tr><th class="r">${HN[p]}</th><td>${cell('f' + p + 0)}</td><td class="g"><svg viewBox="0 0 30 46"><path d="M4 2V44M4 20H25V44" fill="none" stroke="#111" stroke-width="3.5"/></svg></td><td>${cell('f' + p + 1)}</td></tr>`).join('') + '</table>';
 const seg2 = (d, on, a, b) => `<div class="seg"><button data-${d}="" class="${on ? '' : 'on'}">${a}</button><button data-${d}="1" class="${on ? 'on' : ''}">${b}</button></div>`;
@@ -569,6 +570,7 @@ function refresh() {
   const r = check(E.v, E.corner);
   document.querySelectorAll('[data-c]').forEach(b => { b.textContent = E.v[b.dataset.c] || ''; });
   ['w', 'h'].forEach(k => r[k].rows.forEach((row, i) => {
+    $(`#s${k}${i}`).textContent = cm(r[k].sums[i]) || '—';
     row.forEach((x, s) => $(`[data-c="${k}${i}${s}"]`)?.classList.toggle('min', x !== null && x === r[k].mins[s]));
   }));
   $('#rw').textContent = cm(r.w.total) || '—'; $('#rh').textContent = cm(r.h.total) || '—';
